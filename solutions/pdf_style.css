@@ -1,0 +1,23 @@
+@page { size: A4; margin: 16mm 16mm; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { font-size: 10pt; }
+body { font-family: Helvetica, Arial, sans-serif; line-height: 1.55; color: #1f2937; max-width: none; margin: 0; padding: 0; }
+
+/* Title banner */
+.banner { background: #1e3a5f; color: #fff; border-radius: 4px; padding: 18px 22px 16px; margin: 0 0 20px; }
+.banner h1 { font-size: 17pt; margin: 0 0 6px; color: #fff; border: 0; padding: 0; }
+.banner p { margin: 0; font-size: 9pt; color: #d6e0ec; letter-spacing: 0.2px; }
+
+h2 { font-size: 13pt; color: #1e3a5f; margin: 1.5em 0 0.6em; padding: 1px 0 1px 10px; border-left: 4px solid #2563eb; break-after: avoid; }
+h3 { font-size: 11pt; color: #111827; margin: 1.1em 0 0.4em; break-after: avoid; }
+hr { display: none; }
+li { margin: 0.3em 0; }
+strong { color: #111827; }
+code { font-family: Menlo, Consolas, monospace; font-size: 0.86em; background: #eef2f7; padding: 1px 4px; border-radius: 3px; }
+
+/* Display equations in a tinted box */
+math[display="block"] { background: #f1f5f9; border-radius: 4px; padding: 10px 12px; margin: 0.7em 0; }
+math { font-size: 1.05em; }
+
+/* Theorem / proof box */
+blockquote { margin: 0.9em 0; padding: 4px 16px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; }
