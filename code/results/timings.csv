@@ -1,0 +1,12 @@
+algorithm,n,mean_seconds,seeds
+divide_and_conquer,250,0.014535,3
+divide_and_conquer,500,0.034453,3
+divide_and_conquer,1000,0.066697,3
+divide_and_conquer,2500,0.160090,3
+divide_and_conquer,5000,0.335370,3
+divide_and_conquer,10000,0.749342,3
+divide_and_conquer,20000,1.653973,3
+bowyer_watson,250,0.043527,3
+bowyer_watson,500,0.177945,3
+bowyer_watson,1000,0.719224,3
+bowyer_watson,2000,2.857057,3

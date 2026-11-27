@@ -21,9 +21,14 @@ code/run_tests.sh
 code/run_tests.sh -k primitives                         # needs pytest
 cd code && python3 -c "from tests.test_checkpoints import test_dc_matches_bowyer_watson as t; t()"
 
-# Scaling benchmark (D&C up to n=20000, Bowyer–Watson up to 2000; about a minute)
+# Scaling benchmark (about a minute); rewrites code/results/timings.csv and the two SVG plots
 cd code && python3 -m benchmarks.run_experiments
+
+# Correctness log (about 20 s); rewrites code/results/correctness_log.txt
+cd code && python3 -m benchmarks.correctness_log
 ```
+
+`code/results/` is committed on purpose (course deliverables). Timings differ on every run, and the README and the solutions Markdown quote the figures of the committed run, so after re-running the benchmark update those numbers too (and rebuild the PDF). The plots come from `benchmarks/svg_plot.py`, a small stdlib-only SVG writer — matplotlib is deliberately not a dependency.
 
 ## Architecture
 

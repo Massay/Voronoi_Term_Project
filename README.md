@@ -8,7 +8,7 @@ The diagram is built in the dual. A divide-and-conquer Delaunay triangulation (G
 
 ```text
 ├── README.md
-├── Makefile                         # setup / test / bench / pdf shortcuts
+├── Makefile                         # setup / test / verify / bench / pdf shortcuts
 ├── code/
 │   ├── requirements.txt             # pytest only; the code itself is standard-library Python
 │   ├── run_tests.sh                 # test script
@@ -21,7 +21,12 @@ The diagram is built in the dual. A divide-and-conquer Delaunay triangulation (G
 │   │   ├── bruteforce.py            # oracle 1: O(n³) half-plane-clipping Voronoi cells
 │   │   └── bowyer_watson.py         # oracle 2: O(n²) incremental Delaunay
 │   ├── tests/test_checkpoints.py    # 13 checkpoint tests, primitives → EMST
-│   └── benchmarks/run_experiments.py
+│   ├── benchmarks/
+│   │   ├── run_experiments.py       # timing experiments, writes the plots
+│   │   ├── correctness_log.py       # 160-trial validation, writes the log
+│   │   └── svg_plot.py              # dependency-free SVG charts
+│   └── results/                     # timings.csv, two SVG plots, correctness_log.txt
+├── docs/proposal.md                 # one-page plan: data structures, merge, test plan
 ├── solutions/
 │   ├── Term_Project_Solutions.md    # source of the written solutions
 │   ├── Term_Project_Solutions.pdf   # printable version
@@ -81,13 +86,48 @@ What the tests check:
 | `test_voronoi_matches_bruteforce` | Voronoi vertices equal the brute-force cell vertices |
 | `test_emst_matches_bruteforce`, `test_emst_from_divide_conquer` | Delaunay EMST equals Prim on the complete graph |
 
-## Running the benchmark
+## Correctness log
+
+```bash
+make verify          # or: cd code && python3 -m benchmarks.correctness_log
+```
+
+This takes about 20 seconds and writes [`code/results/correctness_log.txt`](code/results/correctness_log.txt). It runs 160 trials over six input families (uniform, clustered, shared x-coordinates, integer lattice, points on a circle, collinear) and four checks per trial:
+
+| Check | Meaning | Result |
+|---|---|---|
+| `delaunay` | Every triangle has an empty circumcircle (exact predicates); triangle and edge counts match Euler's formula | 160/160 |
+| `oracle` | Triangle set equals Bowyer–Watson's (general-position inputs up to 400 sites) | 90/90 |
+| `voronoi` | Voronoi vertices equal the brute-force half-plane-clipping vertices (up to 60 sites) | 120/120 |
+| `emst` | Kruskal on Delaunay edges gives n − 1 edges with Prim's total weight | 160/160 |
+
+The seeds are fixed, so the log is reproducible. The script exits with an error if any check fails.
+
+## Timing experiments
 
 ```bash
 make bench           # or: cd code && python3 -m benchmarks.run_experiments
 ```
 
-This takes about a minute. It times the divide-and-conquer construction for n from 250 to 20,000, fits T(n) = c · n log₂ n + b, times the O(n²) Bowyer–Watson oracle for comparison, and cross-checks the EMST weight against Prim. One run on CPython 3.13 gave R² = 0.9998 for the n log n fit and a log–log slope of 1.07, against 2.04 for Bowyer–Watson.
+This takes about a minute. It times the divide-and-conquer construction (sort, triangulation and dualization) for n from 250 to 20,000, fits T(n) = c · n log₂ n + b, times the O(n²) Bowyer–Watson oracle for contrast, and cross-checks the EMST weight against Prim. It writes `timings.csv` and two plots to `code/results/`. The figures below are from one run on CPython 3.13; timings vary by machine and run.
+
+![Runtime of both algorithms on log-log axes](code/results/runtime_scaling.svg)
+
+On log–log axes the slope is the empirical exponent: 1.06 for divide-and-conquer, 2.01 for Bowyer–Watson. At n = 1,000 divide-and-conquer took 0.067 s against 0.72 s.
+
+![Divide-and-conquer time against n log2 n with least-squares fit](code/results/nlogn_fit.svg)
+
+Against n log₂ n the times fall on a line (R² = 0.9996), with T(n) / (n log₂ n) between 5.5 and 7.7 µs over the whole range.
+
+## How degenerate inputs are handled
+
+- **Exact predicate signs.** `orient` and `incircle` are computed in floating point with a forward error bound; when the result is within the bound they are recomputed exactly with rational arithmetic. The merge therefore never acts on a wrong sign, which is what makes it terminate and stay correct on nearly collinear or cocircular sites.
+- **Cocircular sites** (four or more on one circle) have several valid Delaunay triangulations. The algorithm returns one of them; its Voronoi dual has coincident vertices joined by a zero-length edge. No input perturbation is used.
+- **Collinear sites.** The three-site base case returns a two-edge path, and an entirely collinear input yields a path with no triangles and no Voronoi vertices.
+- **Equal x-coordinates.** Sites are ordered lexicographically by (x, y), so the two halves of every split are still separated.
+- **Duplicate sites** are dropped by `delaunay()`; `divide_and_conquer()` itself requires distinct points.
+
+Limitation: circumcenter *coordinates* are ordinary floating point, so Voronoi vertices of very thin triangles are less accurate than the combinatorial structure, which is exact.
 
 ## Using the code
 

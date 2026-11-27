@@ -3,11 +3,20 @@
 Fits T(n) = c * n log2 n + b, compares against the O(n^2) Bowyer–Watson
 oracle on small inputs, and cross-checks the Delaunay EMST against Prim.
 
+Besides the console table it writes, into code/results/:
+    timings.csv            raw mean timings
+    runtime_scaling.svg    log-log runtime of both algorithms
+    nlogn_fit.svg          divide-and-conquer time against n log2 n with the fit
+
 Run from code/:  python3 -m benchmarks.run_experiments
 """
+import csv
 import math
+import os
 import random
 import time
+
+from benchmarks.svg_plot import Series, line_chart, TEXT_SECONDARY
 
 from src.bowyer_watson import bowyer_watson
 from src.divide_conquer import divide_and_conquer
@@ -18,6 +27,7 @@ from src.voronoi import voronoi_from_delaunay
 SIZES = [250, 500, 1000, 2500, 5000, 10000, 20000]
 BW_SIZES = [250, 500, 1000, 2000]
 SEEDS = 3
+RESULTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 
 
 def random_points(n: int, seed: int):
@@ -60,8 +70,8 @@ def run_benchmarks():
     print("-" * 60)
     print(f"Fit against n log2 n: T(n) = {slope:.4e} * n log2 n + {intercept:.4e},  R^2 = {r2:.6f}")
     # Log-log slope: ~1 for n log n (slightly above), 2 for quadratic.
-    k, _, _ = linear_fit([math.log(n) for n in SIZES], [math.log(y) for y in ys])
-    print(f"Log-log slope (empirical exponent): {k:.3f}")
+    k_dc, _, _ = linear_fit([math.log(n) for n in SIZES], [math.log(y) for y in ys])
+    print(f"Log-log slope (empirical exponent): {k_dc:.3f}")
 
     print("\nBowyer–Watson oracle, O(n^2)")
     print(f"{'n':>8} | {'mean time (s)':>14} | {'T / n^2':>12}")
@@ -71,8 +81,36 @@ def run_benchmarks():
         t = mean_time(bowyer_watson, n)
         bw.append(t)
         print(f"{n:8d} | {t:14.6f} | {t / n ** 2:12.3e}")
-    k, _, _ = linear_fit([math.log(n) for n in BW_SIZES], [math.log(y) for y in bw])
-    print(f"Log-log slope (empirical exponent): {k:.3f}")
+    k_bw, _, _ = linear_fit([math.log(n) for n in BW_SIZES], [math.log(y) for y in bw])
+    print(f"Log-log slope (empirical exponent): {k_bw:.3f}")
+
+    os.makedirs(RESULTS, exist_ok=True)
+    with open(os.path.join(RESULTS, "timings.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["algorithm", "n", "mean_seconds", "seeds"])
+        w.writerows(["divide_and_conquer", n, f"{t:.6f}", SEEDS] for n, t in zip(SIZES, ys))
+        w.writerows(["bowyer_watson", n, f"{t:.6f}", SEEDS] for n, t in zip(BW_SIZES, bw))
+    line_chart(
+        os.path.join(RESULTS, "runtime_scaling.svg"),
+        "Runtime scaling on uniform random sites",
+        f"Mean of {SEEDS} seeds per size, log-log axes; slope = empirical exponent",
+        "number of sites n", "time (s)",
+        [Series("Divide-and-conquer", list(zip(SIZES, ys)),
+                label=f"Divide-and-conquer\nslope {k_dc:.2f}"),
+         Series("Bowyer–Watson", list(zip(BW_SIZES, bw)),
+                label=f"Bowyer–Watson\nslope {k_bw:.2f}")],
+        log=True)
+    line_chart(
+        os.path.join(RESULTS, "nlogn_fit.svg"),
+        "Divide-and-conquer time is linear in n log₂ n",
+        f"Measured mean times and least-squares line, R² = {r2:.4f}",
+        "n log₂ n", "time (s)",
+        [Series("Least-squares fit", [(0, intercept), (xs[-1], slope * xs[-1] + intercept)],
+                label=f"least-squares fit: {slope * 1e6:.2f} µs · n log₂ n", markers=False, dashed=True,
+                color=TEXT_SECONDARY),
+         Series("Measured", list(zip(xs, ys)), label="measured mean time", line=False)],
+        legend=True)
+    print(f"\nWrote timings.csv, runtime_scaling.svg, nlogn_fit.svg to {RESULTS}")
 
     pts = random_points(1000, 2026)
     t0 = time.perf_counter()
