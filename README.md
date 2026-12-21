@@ -1,8 +1,21 @@
+# GROUP MEMBERS
+
+1. SALIEU SALLAH - 22716171
+2. MASSAY BAH - 22616119
+
+# UNIVERSITY OF THE GAMBIA
+
+# SCHOOL OF INFORMATION AND COMMUNICATIONS TECHNOLOGY (ITC)
+
 # Voronoi Diagrams via Divide-and-Conquer, with a Euclidean MST
 
-Term project: construct the Voronoi diagram of *n* planar sites in O(n log n) time by divide-and-conquer, verify it against brute-force baselines, and use it to compute the Euclidean minimum spanning tree.
+Term project: construct the Voronoi diagram of _n_ planar sites in O(n log n) time by divide-and-conquer, verify it against brute-force baselines, and use it to compute the Euclidean minimum spanning tree.
 
 The diagram is built in the dual. A divide-and-conquer Delaunay triangulation (Guibas & Stolfi, 1985) is dualized to the Voronoi diagram, and the same triangulation feeds Kruskal's algorithm for the EMST. The final report and presentation slides are in [`report/`](report/), and the worked solutions to the theory questions in [`solutions/`](solutions/).
+
+![Delaunay triangulation, Voronoi diagram and EMST of 36 random sites](code/results/diagram.svg)
+
+The figure is drawn by `cd code && python3 -m benchmarks.draw_diagram`.
 
 ## Repository layout
 
@@ -44,12 +57,12 @@ The diagram is built in the dual. A divide-and-conquer Delaunay triangulation (G
 
 **Half-edge structure (`code/src/dcel.py`).** The Delaunay triangulation is stored as a DCEL. Every undirected edge is a pair of twin half-edges; a half-edge `u→v` stores
 
-| Field | Meaning |
-|---|---|
-| `origin`, `dest` | ids of its endpoints |
-| `twin` | the opposite half-edge `v→u` |
-| `onext`, `oprev` | next half-edge leaving `origin`, counter-clockwise / clockwise (the rotational ring) |
-| `nxt`, `prev` | next / previous half-edge around the triangle on its left; `None` on the unbounded face |
+| Field            | Meaning                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `origin`, `dest` | ids of its endpoints                                                                    |
+| `twin`           | the opposite half-edge `v→u`                                                            |
+| `onext`, `oprev` | next half-edge leaving `origin`, counter-clockwise / clockwise (the rotational ring)    |
+| `nxt`, `prev`    | next / previous half-edge around the triangle on its left; `None` on the unbounded face |
 
 The rings are what the merge edits, each insertion and deletion in O(1). Face pointers are rebuilt from the rings once at the end. `DCEL.edge` maps `(u, v)` to its half-edge.
 
@@ -59,7 +72,7 @@ The rings are what the merge edits, each insertion and deletion in O(1). Face po
 
 **Merge.** `merge()` joins the triangulations of the left half L and the right half R in time linear in |L| + |R|:
 
-1. Walk along the two convex hulls to the lower common tangent. It is the first *bridge* edge between L and R.
+1. Walk along the two convex hulls to the lower common tangent. It is the first _bridge_ edge between L and R.
 2. At the current bridge (ℓ, r), take the next edge counter-clockwise around ℓ and the next edge clockwise around r as candidates.
 3. Delete a candidate while the edge after it ends inside the circle through ℓ, r and the candidate's endpoint (`incircle` test); it cannot be in the merged triangulation.
 4. Connect the bridge to the candidate whose circle is empty, which adds one triangle and a new bridge. Stop when no candidate lies above the bridge: that bridge is the upper common tangent.
@@ -108,16 +121,16 @@ python3 -m tests.test_checkpoints        # without
 
 What the tests check:
 
-| Test | Checks |
-|---|---|
-| `test_primitives`, `test_dcel`, `test_base_cases`, `test_rotation` | Sign conventions, half-edge wiring, the 1–3 site base cases, rotational order |
-| `test_bruteforce`, `test_bowyer_watson` | The two oracles themselves |
-| `test_worked_example` | The hand-traced merge of two vertical triples |
-| `test_dc_matches_bowyer_watson`, `test_dc_larger_inputs` | Divide-and-conquer triangulation equals Bowyer–Watson on 200 small random inputs and on 50, 200 and 500 sites |
-| `test_dc_degenerate_inputs` | Collinear, cocircular and lattice inputs: empty circumcircles and Euler counts |
-| `test_voronoi_matches_bruteforce` | Voronoi vertices equal the brute-force cell vertices |
-| `test_voronoi_dcel` | Voronoi half-edge structure: each vertex equidistant from three sites with none closer, cells are closed cycles, unbounded cells = hull sites |
-| `test_emst_matches_bruteforce`, `test_emst_from_divide_conquer` | Delaunay EMST equals Prim on the complete graph |
+| Test                                                               | Checks                                                                                                                                        |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test_primitives`, `test_dcel`, `test_base_cases`, `test_rotation` | Sign conventions, half-edge wiring, the 1–3 site base cases, rotational order                                                                 |
+| `test_bruteforce`, `test_bowyer_watson`                            | The two oracles themselves                                                                                                                    |
+| `test_worked_example`                                              | The hand-traced merge of two vertical triples                                                                                                 |
+| `test_dc_matches_bowyer_watson`, `test_dc_larger_inputs`           | Divide-and-conquer triangulation equals Bowyer–Watson on 200 small random inputs and on 50, 200 and 500 sites                                 |
+| `test_dc_degenerate_inputs`                                        | Collinear, cocircular and lattice inputs: empty circumcircles and Euler counts                                                                |
+| `test_voronoi_matches_bruteforce`                                  | Voronoi vertices equal the brute-force cell vertices                                                                                          |
+| `test_voronoi_dcel`                                                | Voronoi half-edge structure: each vertex equidistant from three sites with none closer, cells are closed cycles, unbounded cells = hull sites |
+| `test_emst_matches_bruteforce`, `test_emst_from_divide_conquer`    | Delaunay EMST equals Prim on the complete graph                                                                                               |
 
 ## Correctness log
 
@@ -127,12 +140,12 @@ make verify          # or: cd code && python3 -m benchmarks.correctness_log
 
 This takes about 25 seconds and writes [`code/results/correctness_log.txt`](code/results/correctness_log.txt). It runs 175 trials over six input families (uniform, clustered, shared x-coordinates, integer lattice, points on a circle, collinear) and four checks per trial:
 
-| Check | Meaning | Result |
-|---|---|---|
+| Check      | Meaning                                                                                                                                                                                    | Result  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
 | `delaunay` | Every triangle has an empty circumcircle (exact predicates), i.e. every Voronoi vertex is equidistant from three sites with no site closer; triangle and edge counts match Euler's formula | 175/175 |
-| `voronoi` | Voronoi vertices equal the O(n³) brute-force half-plane-clipping vertices (up to 200 sites) | 155/155 |
-| `oracle` | Triangle set equals Bowyer–Watson's (general-position inputs up to 400 sites) | 90/90 |
-| `emst` | Kruskal on Delaunay edges gives n − 1 edges with Prim's total weight (up to 1,000 sites) | 175/175 |
+| `voronoi`  | Voronoi vertices equal the O(n³) brute-force half-plane-clipping vertices (up to 200 sites)                                                                                                | 155/155 |
+| `oracle`   | Triangle set equals Bowyer–Watson's (general-position inputs up to 400 sites)                                                                                                              | 90/90   |
+| `emst`     | Kruskal on Delaunay edges gives n − 1 edges with Prim's total weight (up to 1,000 sites)                                                                                                   | 175/175 |
 
 The seeds are fixed, so the log is reproducible. The script exits with an error if any check fails.
 
@@ -162,7 +175,7 @@ For larger inputs, `make stress` (or `cd code && python3 -m benchmarks.stress 10
 - **Equal x-coordinates.** Sites are ordered lexicographically by (x, y), so the two halves of every split are still separated.
 - **Duplicate sites** are dropped by `delaunay()`; `divide_and_conquer()` itself requires distinct points.
 
-Limitation: circumcenter *coordinates* are ordinary floating point, so Voronoi vertices of very thin triangles are less accurate than the combinatorial structure, which is exact.
+Limitation: circumcenter _coordinates_ are ordinary floating point, so Voronoi vertices of very thin triangles are less accurate than the combinatorial structure, which is exact.
 
 ## Using the code
 
@@ -190,4 +203,5 @@ make report          # report/report.pdf and report/slides.pdf
 ```
 
 Both need [pandoc](https://pandoc.org) and Google Chrome (set `CHROME` to the browser binary if it is not in the default macOS location). No LaTeX installation is required.
+
 # Voronoi_Term_Project
