@@ -203,5 +203,3 @@ make report          # report/report.pdf and report/slides.pdf
 ```
 
 Both need [pandoc](https://pandoc.org) and Google Chrome (set `CHROME` to the browser binary if it is not in the default macOS location). No LaTeX installation is required.
-
-# Voronoi_Term_Project
