@@ -2,7 +2,8 @@
 
 Construction in $O(n \log n)$, and an application to the Euclidean minimum spanning tree
 
-Massay Bah — term project presentation
+Massay Bah - 22616119\
+Salieu Sallah - 22716171
 
 # The problem and the approach
 

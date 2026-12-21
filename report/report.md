@@ -1,12 +1,13 @@
 # Constructing and Applying Voronoi Diagrams via Divide-and-Conquer {.title}
 
-Term project report — Massay Bah
+Massay Bah - 22616119\
+Salieu Sallah - 22716171
 
 **Abstract.** This report describes an $O(n \log n)$ divide-and-conquer construction of the Voronoi diagram of $n$ sites in the plane, and its use to compute the Euclidean minimum spanning tree (EMST). The diagram is built through its dual, the Delaunay triangulation, using the merge of Guibas and Stolfi. I derive the recurrence and its solution, prove that $\Omega(n \log n)$ is a lower bound, and prove that the EMST is a subgraph of the Delaunay triangulation. The implementation is checked against two independent brute-force constructions on 175 inputs, including collinear, cocircular and lattice configurations, with no failures. Measured running time grows as $n \log_2 n$ ($R^2 = 0.9999$) for up to 100,000 sites.
 
 ## 1. Introduction and problem statement
 
-Given a set $S = \{p_1, \dots, p_n\}$ of distinct points in the plane, called *sites*, the Voronoi diagram $\text{Vor}(S)$ divides the plane into $n$ cells, one per site, where the cell of $p_i$ is the set of points at least as close to $p_i$ as to any other site. It answers "which site is nearest?" for every point of the plane at once, and many proximity problems reduce to it: nearest neighbours, closest pair, largest empty circle and, in this project, the Euclidean minimum spanning tree.
+Given a set $S = \{p_1, \dots, p_n\}$ of distinct points in the plane, called _sites_, the Voronoi diagram $\text{Vor}(S)$ divides the plane into $n$ cells, one per site, where the cell of $p_i$ is the set of points at least as close to $p_i$ as to any other site. It answers "which site is nearest?" for every point of the plane at once, and many proximity problems reduce to it: nearest neighbours, closest pair, largest empty circle and, in this project, the Euclidean minimum spanning tree.
 
 The project has four tasks: implement a divide-and-conquer Voronoi constructor on a half-edge data structure; verify its correctness and its complexity experimentally; use it to compute the EMST with a greedy algorithm and prove why that works; and reflect critically on the result.
 
@@ -32,9 +33,9 @@ For a fixed $j$, the condition $\|x - p_i\| \le \|x - p_j\|$ describes the close
 
 ### 2.1 Data structure
 
-The triangulation is stored as a doubly connected edge list (DCEL) of half-edges. Each undirected edge $\{u, v\}$ is a pair of *twin* half-edges $u \to v$ and $v \to u$. A half-edge stores its `origin`, `dest` and `twin`, plus two kinds of neighbour pointers:
+The triangulation is stored as a doubly connected edge list (DCEL) of half-edges. Each undirected edge $\{u, v\}$ is a pair of _twin_ half-edges $u \to v$ and $v \to u$. A half-edge stores its `origin`, `dest` and `twin`, plus two kinds of neighbour pointers:
 
-- `onext` and `oprev`, the next half-edge leaving the same origin in counter-clockwise and clockwise order. These form a circular list, the *rotational ring*, around every vertex.
+- `onext` and `oprev`, the next half-edge leaving the same origin in counter-clockwise and clockwise order. These form a circular list, the _rotational ring_, around every vertex.
 - `nxt` and `prev`, the next and previous half-edge around the triangle on its left.
 
 The ring is the primary structure. The merge only ever asks "which edge comes next around this vertex?", and with the ring it can answer that, insert a new edge and delete an edge in $O(1)$. The face pointers are derived from the rings in a single linear pass after the construction; half-edges that face the unbounded region get `nxt = None`, which is how the hull is recognised during dualization. A dictionary from $(u, v)$ to its half-edge gives direct access for the tests and for Kruskal's algorithm.
@@ -47,27 +48,27 @@ The sites are sorted once, lexicographically by $(x, y)$, and split at the media
 
 Let $L$ and $R$ be the left and right halves with their triangulations already built. Because the halves are separated, the convex hulls of $L$ and $R$ have a lower and an upper common tangent. The merge is a single upward sweep, often called the zipper:
 
-1. **Find the lower common tangent.** Start with the rightmost site of $L$ and the leftmost site of $R$. While either hull has a neighbour below the current line, move that endpoint along its hull. The final segment is the first *bridge* edge.
+1. **Find the lower common tangent.** Start with the rightmost site of $L$ and the leftmost site of $R$. While either hull has a neighbour below the current line, move that endpoint along its hull. The final segment is the first _bridge_ edge.
 2. **Pick candidates.** Let the bridge connect $\ell \in L$ and $r \in R$. The left candidate is the first edge counter-clockwise from the bridge around $\ell$; the right candidate is the first edge clockwise from the bridge around $r$. A candidate is valid only if its far endpoint is above the bridge.
-3. **Delete edges that are no longer Delaunay.** While the *next* edge around $\ell$ ends inside the circle through $\ell$, $r$ and the left candidate's endpoint, the left candidate cannot survive in the merged triangulation: delete it and take the next one. Do the same on the right.
+3. **Delete edges that are no longer Delaunay.** While the _next_ edge around $\ell$ ends inside the circle through $\ell$, $r$ and the left candidate's endpoint, the left candidate cannot survive in the merged triangulation: delete it and take the next one. Do the same on the right.
 4. **Advance the bridge.** If neither candidate is valid, the bridge is the upper common tangent and the merge is finished. Otherwise connect the bridge to the candidate whose circle through $\ell$ and $r$ does not contain the other candidate's endpoint. This creates one new triangle and one new bridge edge. Return to step 2.
 
 Correctness follows from the empty-circle property and is proved in full by Guibas and Stolfi (1985). In outline: every edge between $L$ and $R$ in the merged triangulation crosses the separating line, these cross edges are met in order from bottom to top, and the next cross edge above a given bridge must complete an empty circle with it, which is exactly what steps 3 and 4 select. An old edge of $L$ or $R$ disappears only if some site of the other half lies inside the circle of one of its triangles, and such an edge is always encountered as a candidate.
 
-This is the same merge as the classical one of Shamos and Hoey (1975), which works on the Voronoi diagrams directly and traces a $y$-monotone *dividing chain* between $\text{Vor}(L)$ and $\text{Vor}(R)$. Each bridge edge is dual to one edge of that chain, and each deleted edge is dual to a Voronoi edge cut off by the chain. Working in the dual means the algorithm never represents a point at infinity.
+This is the same merge as the classical one of Shamos and Hoey (1975), which works on the Voronoi diagrams directly and traces a $y$-monotone _dividing chain_ between $\text{Vor}(L)$ and $\text{Vor}(R)$. Each bridge edge is dual to one edge of that chain, and each deleted edge is dual to a Voronoi edge cut off by the chain. Working in the dual means the algorithm never represents a point at infinity.
 
 ### 2.4 Degenerate inputs
 
-A wrong sign from `orient` or `incircle` can make the merge delete an edge it needs, or loop for ever. Floating-point evaluation of the determinants does return wrong signs for nearly collinear or nearly cocircular sites. The implementation therefore makes the *signs* exact. Each determinant is first computed in floating point together with a bound on its rounding error (Shewchuk, 1997). If the magnitude exceeds the bound, the sign is certain. Otherwise the determinant is recomputed with Python's exact rational arithmetic; this is always possible because every floating-point number is a rational number.
+A wrong sign from `orient` or `incircle` can make the merge delete an edge it needs, or loop for ever. Floating-point evaluation of the determinants does return wrong signs for nearly collinear or nearly cocircular sites. The implementation therefore makes the _signs_ exact. Each determinant is first computed in floating point together with a bound on its rounding error (Shewchuk, 1997). If the magnitude exceeds the bound, the sign is certain. Otherwise the determinant is recomputed with Python's exact rational arithmetic; this is always possible because every floating-point number is a rational number.
 
 With exact signs no perturbation of the input is needed, and the remaining degeneracies are handled as follows.
 
-| Degeneracy | Handling |
-|---|---|
+| Degeneracy                    | Handling                                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Four or more cocircular sites | Several triangulations are valid; the algorithm returns one of them. Its dual has coincident Voronoi vertices joined by a zero-length edge. |
-| Collinear sites | The three-site base case returns a path. A fully collinear input gives a path, no triangles and no Voronoi vertices. |
-| Equal $x$-coordinates | The lexicographic sort still separates the two halves. |
-| Duplicate sites | Removed before construction. |
+| Collinear sites               | The three-site base case returns a path. A fully collinear input gives a path, no triangles and no Voronoi vertices.                        |
+| Equal $x$-coordinates         | The lexicographic sort still separates the two halves.                                                                                      |
+| Duplicate sites               | Removed before construction.                                                                                                                |
 
 ### 2.5 From the triangulation to the Voronoi DCEL
 
@@ -81,7 +82,7 @@ Sorting costs $O(n \log n)$ and is done once. Let $T(n)$ be the time to triangul
 
 **Claim.** Merging two triangulations with $n$ sites in total takes $O(n)$ time.
 
-*Proof.* Finding the starting hull edges inspects the rings of two vertices, at most $O(n)$ edges. The tangent walk moves each endpoint monotonically along its hull, so it takes $O(n)$ steps. In the zipper, every `incircle` test in step 3 either deletes an edge or ends its loop, and every pass through steps 2–4 either adds one bridge edge or stops. An edge is deleted at most once, and the two input triangulations have fewer than $3n$ edges between them. Every bridge edge is an edge of the merged triangulation, which also has fewer than $3n$ edges. Each individual operation is $O(1)$ because of the rotational rings. So the zipper performs $O(n)$ constant-time steps. $\blacksquare$
+_Proof._ Finding the starting hull edges inspects the rings of two vertices, at most $O(n)$ edges. The tangent walk moves each endpoint monotonically along its hull, so it takes $O(n)$ steps. In the zipper, every `incircle` test in step 3 either deletes an edge or ends its loop, and every pass through steps 2–4 either adds one bridge edge or stops. An edge is deleted at most once, and the two input triangulations have fewer than $3n$ edges between them. Every bridge edge is an edge of the merged triangulation, which also has fewer than $3n$ edges. Each individual operation is $O(1)$ because of the rotational rings. So the zipper performs $O(n)$ constant-time steps. $\blacksquare$
 
 The recurrence is therefore
 
@@ -97,7 +98,7 @@ The same result can be read off the recursion tree: there are $\log_2 n$ levels 
 
 **Theorem.** In the algebraic decision tree model, any algorithm that constructs $\text{Vor}(S)$ for $n$ sites needs $\Omega(n \log n)$ time in the worst case.
 
-*Proof.* By reduction from the closest-pair problem. Suppose an algorithm $\mathcal{A}$ builds $\text{Vor}(S)$ in time $T_{\mathcal{A}}(n)$.
+_Proof._ By reduction from the closest-pair problem. Suppose an algorithm $\mathcal{A}$ builds $\text{Vor}(S)$ in time $T_{\mathcal{A}}(n)$.
 
 First, a closest pair of sites always shares a Voronoi edge. Let $(p_i, p_j)$ be a closest pair with midpoint $m$. If some third site $p_k$ were strictly closer to $m$ than $p_i$ is, then by the triangle inequality
 
@@ -115,15 +116,15 @@ The EMST of $S$ is a minimum spanning tree of the complete graph on $S$ with Euc
 
 **Theorem.** Every edge of every EMST of $S$ is an edge of every Delaunay triangulation of $S$.
 
-*Proof.* Let $(u, v)$ be an edge of an EMST $T$, and let $D$ be the closed disk with diameter $uv$.
+_Proof._ Let $(u, v)$ be an edge of an EMST $T$, and let $D$ be the closed disk with diameter $uv$.
 
-*Step 1: $D$ contains no site other than $u$ and $v$.* Suppose a site $w \ne u, v$ lies in $D$. By Thales's theorem the angle $\angle uwv$ is at least $90^\circ$, so by the law of cosines
+_Step 1: $D$ contains no site other than $u$ and $v$._ Suppose a site $w \ne u, v$ lies in $D$. By Thales's theorem the angle $\angle uwv$ is at least $90^\circ$, so by the law of cosines
 
 $$\|u - v\|^2 \ge \|u - w\|^2 + \|v - w\|^2.$$
 
 Both terms on the right are positive, so $\|u - w\| < \|u - v\|$ and $\|v - w\| < \|u - v\|$. Removing $(u, v)$ from $T$ splits it into a component containing $u$ and one containing $v$. If $w$ is in $u$'s component, adding $(w, v)$ reconnects the tree; otherwise adding $(u, w)$ does. Either way the new spanning tree is strictly lighter than $T$, a contradiction.
 
-*Step 2: $(u, v)$ is a Delaunay edge.* By Step 1 the circle bounding $D$ passes through $u$ and $v$ and has no other site inside it or on it. By the empty-circle property $(u, v)$ is an edge of $DT(S)$. Because no other site is even on the circle, this holds for every Delaunay triangulation when cocircular sites make the triangulation non-unique. $\blacksquare$
+_Step 2: $(u, v)$ is a Delaunay edge._ By Step 1 the circle bounding $D$ passes through $u$ and $v$ and has no other site inside it or on it. By the empty-circle property $(u, v)$ is an edge of $DT(S)$. Because no other site is even on the circle, this holds for every Delaunay triangulation when cocircular sites make the triangulation non-unique. $\blacksquare$
 
 The second point matters in practice: with degenerate input the algorithm returns one of several valid triangulations, and the theorem guarantees that whichever one it returns still contains an EMST.
 
@@ -146,12 +147,12 @@ The output is compared with two validators that share no code with the main algo
 
 The correctness log runs 175 trials: six families of input, several sizes each, five random seeds per size. Four properties are checked per trial.
 
-| Check | What is compared | Passed |
-|---|---|---|
-| Delaunay property | Every triangle has an empty circumcircle (exact test), so every Voronoi vertex is equidistant from three sites with no site closer; triangle and edge counts equal $2n - 2 - h$ and $3n - 3 - h$ | 175 / 175 |
-| Brute-force Voronoi | The diagram's vertices coincide with the vertices of the clipped cells ($n \le 200$) | 155 / 155 |
-| Bowyer–Watson | The two triangle sets are identical (general-position inputs, $n \le 400$) | 90 / 90 |
-| EMST | Kruskal on $DT(S)$ gives $n - 1$ edges with the total weight of Prim on the complete graph ($n \le 1{,}000$) | 175 / 175 |
+| Check               | What is compared                                                                                                                                                                                 | Passed    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| Delaunay property   | Every triangle has an empty circumcircle (exact test), so every Voronoi vertex is equidistant from three sites with no site closer; triangle and edge counts equal $2n - 2 - h$ and $3n - 3 - h$ | 175 / 175 |
+| Brute-force Voronoi | The diagram's vertices coincide with the vertices of the clipped cells ($n \le 200$)                                                                                                             | 155 / 155 |
+| Bowyer–Watson       | The two triangle sets are identical (general-position inputs, $n \le 400$)                                                                                                                       | 90 / 90   |
+| EMST                | Kruskal on $DT(S)$ gives $n - 1$ edges with the total weight of Prim on the complete graph ($n \le 1{,}000$)                                                                                     | 175 / 175 |
 
 The EMST check uses Prim's $O(n^2)$ algorithm on the complete graph, which does not use the triangulation at all. For 1,000 sites the two total weights were identical to ten decimal places; the Delaunay route took 0.06 s including the triangulation, and Prim 0.15 s.
 
@@ -167,15 +168,15 @@ The cost of exactness depends on how degenerate the input is. On 20,000 uniforml
 
 Sites were drawn uniformly from the unit square, for $n = 10^2$ to $10^5$. Each time is the mean of five trials and covers sorting, triangulation and dualization, with no input or output. The measurements are from one run on CPython 3.13; absolute times vary between machines and runs.
 
-| $n$ | $n \log_2 n$ | Time (s) | Time / $n \log_2 n$ (µs) |
-|---:|---:|---:|---:|
-| 100 | 664 | 0.0036 | 5.45 |
-| 300 | 2,469 | 0.0159 | 6.44 |
-| 1,000 | 9,966 | 0.0643 | 6.45 |
-| 3,000 | 34,652 | 0.1803 | 5.20 |
-| 10,000 | 132,877 | 0.7418 | 5.58 |
-| 30,000 | 446,180 | 2.9106 | 6.52 |
-| 100,000 | 1,660,964 | 10.8253 | 6.52 |
+|     $n$ | $n \log_2 n$ | Time (s) | Time / $n \log_2 n$ (µs) |
+| ------: | -----------: | -------: | -----------------------: |
+|     100 |          664 |   0.0036 |                     5.45 |
+|     300 |        2,469 |   0.0159 |                     6.44 |
+|   1,000 |        9,966 |   0.0643 |                     6.45 |
+|   3,000 |       34,652 |   0.1803 |                     5.20 |
+|  10,000 |      132,877 |   0.7418 |                     5.58 |
+|  30,000 |      446,180 |   2.9106 |                     6.52 |
+| 100,000 |    1,660,964 |  10.8253 |                     6.52 |
 
 A least-squares fit of time against $n \log_2 n$ gives $T(n) \approx 6.53 \times 10^{-6}\, n \log_2 n$ seconds with $R^2 = 0.9999$ (Figure 2). If $T(n) = \Theta(n \log n)$ the last column should be roughly constant, and across three orders of magnitude it stays between 5.2 and 6.5 µs.
 
@@ -211,12 +212,12 @@ For $n > 10^6$ I would change the data structures before the algorithm:
 
 ## 7. References
 
-- Ben-Or, M. (1983). Lower bounds for algebraic computation trees. *Proc. 15th ACM Symposium on Theory of Computing*, 80–86.
-- Bowyer, A. (1981). Computing Dirichlet tessellations. *The Computer Journal*, 24(2), 162–166.
-- de Berg, M., Cheong, O., van Kreveld, M., & Overmars, M. (2008). *Computational Geometry: Algorithms and Applications* (3rd ed.). Springer.
-- Dwyer, R. A. (1987). A faster divide-and-conquer algorithm for constructing Delaunay triangulations. *Algorithmica*, 2, 137–151.
-- Fortune, S. (1987). A sweepline algorithm for Voronoi diagrams. *Algorithmica*, 2, 153–174.
-- Guibas, L., & Stolfi, J. (1985). Primitives for the manipulation of general subdivisions and the computation of Voronoi diagrams. *ACM Transactions on Graphics*, 4(2), 74–123.
-- Shamos, M. I., & Hoey, D. (1975). Closest-point problems. *Proc. 16th IEEE Symposium on Foundations of Computer Science*, 151–162.
-- Shewchuk, J. R. (1997). Adaptive precision floating-point arithmetic and fast robust geometric predicates. *Discrete & Computational Geometry*, 18, 305–363.
-- Watson, D. F. (1981). Computing the n-dimensional Delaunay tessellation with application to Voronoi polytopes. *The Computer Journal*, 24(2), 167–172.
+- Ben-Or, M. (1983). Lower bounds for algebraic computation trees. _Proc. 15th ACM Symposium on Theory of Computing_, 80–86.
+- Bowyer, A. (1981). Computing Dirichlet tessellations. _The Computer Journal_, 24(2), 162–166.
+- de Berg, M., Cheong, O., van Kreveld, M., & Overmars, M. (2008). _Computational Geometry: Algorithms and Applications_ (3rd ed.). Springer.
+- Dwyer, R. A. (1987). A faster divide-and-conquer algorithm for constructing Delaunay triangulations. _Algorithmica_, 2, 137–151.
+- Fortune, S. (1987). A sweepline algorithm for Voronoi diagrams. _Algorithmica_, 2, 153–174.
+- Guibas, L., & Stolfi, J. (1985). Primitives for the manipulation of general subdivisions and the computation of Voronoi diagrams. _ACM Transactions on Graphics_, 4(2), 74–123.
+- Shamos, M. I., & Hoey, D. (1975). Closest-point problems. _Proc. 16th IEEE Symposium on Foundations of Computer Science_, 151–162.
+- Shewchuk, J. R. (1997). Adaptive precision floating-point arithmetic and fast robust geometric predicates. _Discrete & Computational Geometry_, 18, 305–363.
+- Watson, D. F. (1981). Computing the n-dimensional Delaunay tessellation with application to Voronoi polytopes. _The Computer Journal_, 24(2), 167–172.

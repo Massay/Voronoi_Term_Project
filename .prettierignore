@@ -1,0 +1,2 @@
+# Prettier indents the ":::" column markers into the lists, which breaks the slide layout.
+report/slides.md
