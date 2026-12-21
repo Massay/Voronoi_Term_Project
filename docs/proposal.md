@@ -33,7 +33,7 @@ The merge is only safe if `orient` and `incircle` never return a wrong sign. Bot
 | Voronoi dual | Vertices equal those of an O(n³) brute-force construction (each cell clipped by all n − 1 bisector half-planes) |
 | Degenerate inputs | Collinear, cocircular, lattice and shared-x sites: empty-circumcircle property and Euler counts (2n − 2 − h triangles, 3n − 3 − h edges) |
 | EMST | Kruskal on DT(S) has n − 1 edges and the same weight as Prim on the complete graph |
-| Complexity | Time for n up to 20,000, fit against n log₂ n, log–log slope; Bowyer–Watson timed for contrast |
+| Complexity | Time for n = 10² to 10⁵ (5 trials each), fit against n log₂ n, log–log slope; Bowyer–Watson timed for contrast |
 
 ## Timeline
 

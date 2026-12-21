@@ -8,7 +8,7 @@ Every trial builds the Delaunay triangulation by divide-and-conquer and checks
     oracle    the triangle set equals Bowyer–Watson's            (n <= 400;
               skipped on degenerate inputs, where it is not unique)
     voronoi   the dual's vertices equal the vertices of the brute-force
-              half-plane-clipped Voronoi cells                   (n <= 60)
+              half-plane-clipped Voronoi cells                   (n <= 200)
     emst      Kruskal on the Delaunay edges gives n-1 edges with the same
               total weight as Prim on the complete graph
 
@@ -30,7 +30,7 @@ from src.voronoi import voronoi_vertices
 
 RESULTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 ORACLE_MAX_N = 400
-BRUTE_FORCE_MAX_N = 60
+BRUTE_FORCE_MAX_N = 200
 
 
 # ------------------------------------------------------------ input families
@@ -67,12 +67,12 @@ def shared_x(rng, n):
 
 # (name, generator, in general position?, sizes)
 FAMILIES = [
-    ("uniform", uniform, True, [3, 4, 5, 8, 16, 33, 60, 150, 400, 1000]),
-    ("clustered", clustered, True, [10, 40, 60, 200, 400]),
-    ("shared-x", shared_x, True, [10, 40, 60, 200]),
-    ("lattice", lattice, False, [9, 25, 60, 200, 400]),
-    ("circle", circle, False, [5, 13, 33, 60]),
-    ("collinear", collinear, False, [3, 4, 10, 60]),
+    ("uniform", uniform, True, [3, 4, 5, 8, 16, 33, 60, 100, 200, 500, 1000]),
+    ("clustered", clustered, True, [10, 40, 100, 200, 400]),
+    ("shared-x", shared_x, True, [10, 40, 100, 200]),
+    ("lattice", lattice, False, [9, 25, 100, 200, 400]),
+    ("circle", circle, False, [5, 13, 33, 100, 200]),
+    ("collinear", collinear, False, [3, 4, 10, 100, 200]),
 ]
 SEEDS = 5
 

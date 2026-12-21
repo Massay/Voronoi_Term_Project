@@ -70,3 +70,100 @@ def voronoi_edges(dcel: DCEL):
             norm = (dx * dx + dy * dy) ** 0.5
             rays.append(((min(u, v), max(u, v)), _left_circumcenter(dcel, e), (dy / norm, -dx / norm)))
     return segments, rays
+
+
+# --------------------------------------------------------- Voronoi as a DCEL
+class VoronoiHalfEdge:
+    """Half-edge of the Voronoi diagram.
+
+    It bounds the cell of `site` on its left, running counter-clockwise
+    around that site, and separates it from the cell of `twin.site`.
+    `origin` and `dest` are keys into VoronoiDCEL.vertices, or None for an
+    end at infinity; `direction` is then the unit vector pointing from the
+    finite end towards infinity.
+    """
+    __slots__ = ('site', 'origin', 'dest', 'twin', 'nxt', 'prev', 'direction')
+
+    def __init__(self, site: int):
+        self.site = site
+        self.origin = None
+        self.dest = None
+        self.twin = None
+        self.nxt = None
+        self.prev = None
+        self.direction = None
+
+    def __repr__(self):
+        return f"VHE(cell {self.site} | {self.twin.site}: {self.origin} -> {self.dest})"
+
+
+class VoronoiDCEL:
+    """Doubly connected edge list of the Voronoi diagram.
+
+    vertices    {vertex id: (x, y)}; a vertex id is its CCW Delaunay triangle
+    half_edges  {(u, v): half-edge bounding cell u against cell v}
+    faces       {site id: one half-edge on the boundary of its cell}
+
+    Following `nxt` from a face's half-edge walks the cell boundary
+    counter-clockwise. For an unbounded cell the walk passes "through
+    infinity": the half-edge whose `dest` is None is followed by the one
+    whose `origin` is None.
+    """
+
+    def __init__(self):
+        self.vertices: Dict[Tuple[int, int, int], XY] = {}
+        self.half_edges: Dict[Tuple[int, int], VoronoiHalfEdge] = {}
+        self.faces: Dict[int, VoronoiHalfEdge] = {}
+
+    def cell(self, site: int) -> List[VoronoiHalfEdge]:
+        """Boundary half-edges of a site's cell in counter-clockwise order."""
+        start = self.faces.get(site)
+        out = []
+        e = start
+        while e is not None:
+            out.append(e)
+            e = e.nxt
+            if e is start:
+                break
+        return out
+
+
+def voronoi_dcel(dcel: DCEL) -> VoronoiDCEL:
+    """Dualize a Delaunay DCEL into a Voronoi DCEL in O(n).
+
+    The Delaunay half-edge u→v becomes the Voronoi half-edge that bounds
+    cell(u) against cell(v): it runs from the circumcenter of the triangle on
+    the right of u→v to the circumcenter of the triangle on its left, which
+    is counter-clockwise around u. The rotational ring around u therefore
+    becomes the boundary cycle of cell(u).
+    """
+    P = dcel.points
+    vor = VoronoiDCEL()
+
+    def triangle(e: HalfEdge):
+        """Canonical id of the triangle on the left of e, or None."""
+        if e.nxt is None:
+            return None
+        a, b, c = e.origin, e.dest, e.nxt.dest
+        tri = (a, b, c) if a < b and a < c else (b, c, a) if b < c else (c, a, b)
+        if tri not in vor.vertices:
+            vor.vertices[tri] = _left_circumcenter(dcel, e)
+        return tri
+
+    for (u, v), e in dcel.edge.items():
+        h = VoronoiHalfEdge(u)
+        h.origin, h.dest = triangle(e.twin), triangle(e)
+        if h.origin is None or h.dest is None:
+            # Unbounded edge: it leaves along the outward normal of the hull edge.
+            dx, dy = P[v].x - P[u].x, P[v].y - P[u].y
+            norm = (dx * dx + dy * dy) ** 0.5
+            # Triangulation on the left of u→v: infinity is to the right.
+            h.direction = (dy / norm, -dx / norm) if h.origin is None else (-dy / norm, dx / norm)
+        vor.half_edges[(u, v)] = h
+    for (u, v), e in dcel.edge.items():
+        h = vor.half_edges[(u, v)]
+        h.twin = vor.half_edges[(v, u)]
+        h.nxt = vor.half_edges[(u, e.onext.dest)]
+        h.prev = vor.half_edges[(u, e.oprev.dest)]
+        vor.faces.setdefault(u, h)
+    return vor

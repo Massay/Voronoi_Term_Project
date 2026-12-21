@@ -1,34 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Divide-and-conquer time is linear in n log₂ n">
 <rect width="720" height="440" fill="#ffffff"/>
 <text x="76" y="26" font-size="15" font-weight="600" fill="#191919">Divide-and-conquer time is linear in n log₂ n</text>
-<text x="76" y="45" font-size="12" fill="#666666">Measured mean times and least-squares line, R² = 0.9996</text>
+<text x="76" y="45" font-size="12" fill="#666666">Measured mean times and least-squares line, R² = 0.9997</text>
 <line x1="76" x2="530" y1="382.0" y2="382.0" stroke="#e7e7e7"/>
 <text x="68" y="386.0" font-size="11" text-anchor="end" fill="#666666">0</text>
-<line x1="76" x2="530" y1="285.9" y2="285.9" stroke="#e7e7e7"/>
-<text x="68" y="289.9" font-size="11" text-anchor="end" fill="#666666">0.5</text>
-<line x1="76" x2="530" y1="189.7" y2="189.7" stroke="#e7e7e7"/>
-<text x="68" y="193.7" font-size="11" text-anchor="end" fill="#666666">1</text>
-<line x1="76" x2="530" y1="93.6" y2="93.6" stroke="#e7e7e7"/>
-<text x="68" y="97.6" font-size="11" text-anchor="end" fill="#666666">1.5</text>
+<line x1="76" x2="530" y1="265.2" y2="265.2" stroke="#e7e7e7"/>
+<text x="68" y="269.2" font-size="11" text-anchor="end" fill="#666666">2</text>
+<line x1="76" x2="530" y1="148.4" y2="148.4" stroke="#e7e7e7"/>
+<text x="68" y="152.4" font-size="11" text-anchor="end" fill="#666666">4</text>
 <line x1="76.0" x2="76.0" y1="382" y2="387" stroke="#c2c2c2"/>
 <text x="76.0" y="401" font-size="11" text-anchor="middle" fill="#666666">0</text>
-<line x1="234.9" x2="234.9" y1="382" y2="387" stroke="#c2c2c2"/>
-<text x="234.9" y="401" font-size="11" text-anchor="middle" fill="#666666">100,000</text>
-<line x1="393.8" x2="393.8" y1="382" y2="387" stroke="#c2c2c2"/>
-<text x="393.8" y="401" font-size="11" text-anchor="middle" fill="#666666">200,000</text>
+<line x1="212.7" x2="212.7" y1="382" y2="387" stroke="#c2c2c2"/>
+<text x="212.7" y="401" font-size="11" text-anchor="middle" fill="#666666">500,000</text>
+<line x1="349.3" x2="349.3" y1="382" y2="387" stroke="#c2c2c2"/>
+<text x="349.3" y="401" font-size="11" text-anchor="middle" fill="#666666">1,000,000</text>
+<line x1="486.0" x2="486.0" y1="382" y2="387" stroke="#c2c2c2"/>
+<text x="486.0" y="401" font-size="11" text-anchor="middle" fill="#666666">1,500,000</text>
 <line x1="76" x2="530" y1="382" y2="382" stroke="#c2c2c2"/>
 <text x="303.0" y="426" font-size="12" text-anchor="middle" fill="#666666">n log₂ n</text>
 <text transform="translate(18 223.0) rotate(-90)" font-size="12" text-anchor="middle" fill="#666666">time (s)</text>
-<polyline points="76.0,382.2 530.0,66.0" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<polyline points="76.0,383.3 530.0,65.1" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
 <line x1="92.0" x2="106.0" y1="80.0" y2="80.0" stroke="#666666" stroke-width="2" stroke-dasharray="5 4"/>
-<text x="112.0" y="84.0" font-size="12" fill="#191919">least-squares fit: 5.76 µs · n log₂ n</text>
-<circle cx="79.2" cy="379.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 1,991, time (s) = 0.01453</title></circle>
-<circle cx="83.1" cy="375.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 4,483, time (s) = 0.03445</title></circle>
-<circle cx="91.8" cy="369.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 9,966, time (s) = 0.0667</title></circle>
-<circle cx="120.8" cy="351.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 28,219, time (s) = 0.1601</title></circle>
-<circle cx="173.6" cy="317.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 61,439, time (s) = 0.3354</title></circle>
-<circle cx="287.1" cy="237.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 132,877, time (s) = 0.7493</title></circle>
-<circle cx="530.0" cy="64.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 285,754, time (s) = 1.654</title></circle>
+<text x="112.0" y="84.0" font-size="12" fill="#191919">least-squares fit: 3.28 µs · n log₂ n</text>
+<circle cx="76.2" cy="381.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 664.386, time (s) = 0.001971</title></circle>
+<circle cx="76.7" cy="381.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 2,469, time (s) = 0.008471</title></circle>
+<circle cx="78.7" cy="380.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 9,966, time (s) = 0.03397</title></circle>
+<circle cx="85.5" cy="376.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 34,652, time (s) = 0.08881</title></circle>
+<circle cx="112.3" cy="359.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 132,877, time (s) = 0.3893</title></circle>
+<circle cx="198.0" cy="301.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 446,180, time (s) = 1.376</title></circle>
+<circle cx="530.0" cy="64.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Measured: n log₂ n = 1,660,964, time (s) = 5.446</title></circle>
 <circle cx="99.0" cy="102.0" r="4.5" fill="#257de0"/>
 <text x="112.0" y="106.0" font-size="12" fill="#191919">measured mean time</text>
 </svg>

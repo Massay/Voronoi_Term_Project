@@ -275,6 +275,39 @@ def test_voronoi_matches_bruteforce():
     print("Checkpoint 7.1 PASSED (Voronoi dual matches brute force)")
 
 
+def test_voronoi_dcel():
+    """The Voronoi DCEL: every finite vertex is equidistant from its three
+    sites and no site is closer; cells are closed cycles of consistent edges."""
+    from src.primitives import Point
+    from src.divide_conquer import divide_and_conquer
+    from src.voronoi import voronoi_dcel
+    for n, seed in ((3, 0), (4, 1), (12, 2), (60, 3), (200, 4)):
+        rng = random.Random(seed)
+        P = [Point(rng.random(), rng.random(), i) for i in range(n)]
+        dcel, _, _ = divide_and_conquer(P)
+        vor = voronoi_dcel(dcel)
+        assert len(vor.vertices) == len(dcel.triangles())
+        assert len(vor.half_edges) == len(dcel.edge)
+        assert set(vor.faces) == set(range(n))
+        for tri, (x, y) in vor.vertices.items():
+            r = [math.hypot(x - P[v].x, y - P[v].y) for v in tri]
+            assert max(r) - min(r) <= 1e-7 * max(1.0, r[0])
+            assert all(math.hypot(x - p.x, y - p.y) >= r[0] * (1 - 1e-9) - 1e-12 for p in P)
+        for (u, v), h in vor.half_edges.items():
+            assert h.site == u and h.twin.site == v and h.twin.twin is h
+            assert h.origin == h.twin.dest and h.dest == h.twin.origin
+            assert h.nxt.prev is h and h.nxt.site == u
+            assert h.dest == h.nxt.origin               # consecutive edges meet (None = infinity)
+            assert (h.direction is not None) == (h.origin is None or h.dest is None)
+        unbounded = 0
+        for site in range(n):
+            cell = vor.cell(site)
+            assert len(cell) == sum(1 for _ in dcel.ring(site))
+            unbounded += any(h.dest is None for h in cell)
+        assert unbounded == _hull_size(P)               # unbounded cells = hull sites
+    print("Checkpoint 7.2 PASSED (Voronoi DCEL)")
+
+
 def test_emst_matches_bruteforce():
     from src.primitives import Point
     from src.bowyer_watson import bowyer_watson

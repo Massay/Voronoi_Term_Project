@@ -21,18 +21,20 @@ code/run_tests.sh
 code/run_tests.sh -k primitives                         # needs pytest
 cd code && python3 -c "from tests.test_checkpoints import test_dc_matches_bowyer_watson as t; t()"
 
-# Scaling benchmark (about a minute); rewrites code/results/timings.csv and the two SVG plots
+# Scaling benchmark (about 3 minutes; sizes and trial count are fixed by the assignment brief); rewrites code/results/timings.csv and the two SVG plots
 cd code && python3 -m benchmarks.run_experiments
 
-# Correctness log (about 20 s); rewrites code/results/correctness_log.txt
+# Correctness log (about 25 s); rewrites code/results/correctness_log.txt
 cd code && python3 -m benchmarks.correctness_log
 ```
 
-`code/results/` is committed on purpose (course deliverables). Timings differ on every run, and the README and the solutions Markdown quote the figures of the committed run, so after re-running the benchmark update those numbers too (and rebuild the PDF). The plots come from `benchmarks/svg_plot.py`, a small stdlib-only SVG writer — matplotlib is deliberately not a dependency.
+`report/` holds the final report and slides (`report.md`, `slides.md` → PDFs via `report/build.sh` or `make report`, same pandoc + Chrome pipeline as the solutions). Slides are one `#` heading per slide, laid out by `slides.css`; check the rendered PDF for overflow after editing, since overflowing text is clipped silently. The report must stay within 8–10 pages.
+
+`code/results/` is committed on purpose (course deliverables). Timings differ on every run, and the README, the solutions Markdown, `report/report.md` and `report/slides.md` all quote the figures of the committed run, so after re-running the benchmark update those numbers too (and rebuild the PDFs). The plots come from `benchmarks/svg_plot.py`, a small stdlib-only SVG writer — matplotlib is deliberately not a dependency.
 
 ## Architecture
 
-The Voronoi diagram is never built directly. `divide_conquer.py` builds the Delaunay triangulation, and everything else reads that DCEL: `voronoi.py` dualizes it, `emst.py` runs Kruskal on its edges. Two independent oracles validate it: `bowyer_watson.py` (O(n²) Delaunay, ghost triangles instead of a super-triangle) and `bruteforce.py` (O(n³) Voronoi cells by half-plane clipping).
+The Voronoi diagram is never built directly. `divide_conquer.py` builds the Delaunay triangulation, and everything else reads that DCEL: `voronoi.py` dualizes it (lists of cells/edges, and `voronoi_dcel()` for a proper Voronoi half-edge structure), `emst.py` runs Kruskal on its edges. Two independent oracles validate it: `bowyer_watson.py` (O(n²) Delaunay, ghost triangles instead of a super-triangle) and `bruteforce.py` (O(n³) Voronoi cells by half-plane clipping).
 
 Dependency order: `primitives` → `dcel` → `divide_conquer` → `voronoi`, `emst`.
 

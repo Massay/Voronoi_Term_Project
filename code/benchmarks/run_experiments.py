@@ -24,9 +24,11 @@ from src.emst import emst_from_dcel, emst_prim
 from src.primitives import Point
 from src.voronoi import voronoi_from_delaunay
 
-SIZES = [250, 500, 1000, 2500, 5000, 10000, 20000]
+# The brief asks for n = 10^2, 10^3, 10^4, 10^5 with at least 5 trials each;
+# the intermediate sizes make the fit and the plots more informative.
+SIZES = [100, 300, 1000, 3000, 10000, 30000, 100000]
 BW_SIZES = [250, 500, 1000, 2000]
-SEEDS = 3
+SEEDS = 5
 RESULTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 
 

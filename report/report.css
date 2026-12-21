@@ -1,0 +1,21 @@
+@page { size: A4; margin: 22mm 22mm 20mm; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { font-size: 10.5pt; }
+body { font-family: Georgia, "Times New Roman", serif; line-height: 1.5; color: #1a1a1a; max-width: none; margin: 0; padding: 0; text-align: justify; hyphens: auto; }
+h1, h2, h3, table, figcaption { font-family: Helvetica, Arial, sans-serif; text-align: left; hyphens: manual; }
+h1 { font-size: 19pt; line-height: 1.25; margin: 0 0 4px; color: #1e3a5f; }
+h1 + p { font-family: Helvetica, Arial, sans-serif; color: #555; margin: 0 0 14px; }
+h2 { font-size: 13.5pt; color: #1e3a5f; margin: 1.5em 0 0.5em; padding-bottom: 3px; border-bottom: 1px solid #c9d3df; break-after: avoid; }
+h3 { font-size: 11pt; margin: 1.2em 0 0.4em; break-after: avoid; }
+p { margin: 0.55em 0; orphans: 2; widows: 2; }
+li { margin: 0.25em 0; }
+code { font-family: Menlo, Consolas, monospace; font-size: 0.85em; background: #eef2f7; padding: 1px 3px; border-radius: 3px; }
+table { border-collapse: collapse; margin: 0.9em auto; font-size: 9.5pt; width: auto; }
+tr { break-inside: avoid; }
+th, td { padding: 4px 10px; border-bottom: 1px solid #d6dde6; vertical-align: top; text-align: left; }
+th { border-bottom: 1.5px solid #1e3a5f; font-weight: 600; }
+td[style*="right"], th[style*="right"] { text-align: right; font-variant-numeric: tabular-nums; }
+figure { margin: 1em 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; height: auto; }
+figcaption { font-size: 9pt; color: #444; margin-top: 4px; text-align: center; }
+math[display="block"] { margin: 0.6em 0; }
